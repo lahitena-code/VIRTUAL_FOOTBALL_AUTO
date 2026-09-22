@@ -49,6 +49,8 @@ reports/
 # Generated prospective freezes / state
 intelligence/v6_1_shadow/freezes/
 intelligence/survival_shadow/freezes/
+intelligence/one_x_two_shadow/freezes/
+intelligence/one_x_two_shadow/model/
 intelligence/**/state.json
 
 # OS/editor noise
