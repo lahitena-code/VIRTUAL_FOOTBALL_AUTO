@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+PIDFILE="$ROOT/.vfa_1x2_shadow_watch.pid"
+LOG="$ROOT/logs/vfa_1x2_shadow_watch.log"
+PYTHON_BIN="$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')"
+CMD=("$PYTHON_BIN" "-u" "$ROOT/intelligence/one_x_two_shadow/vfa_1x2_top3_watcher_v1.py")
+
+mkdir -p "$ROOT/logs"
+
+alive() {
+  [[ -f "$PIDFILE" ]] || return 1
+  local p
+  p="$(cat "$PIDFILE" 2>/dev/null || true)"
+  [[ -n "$p" ]] && kill -0 "$p" 2>/dev/null
+}
+
+case "${1:-status}" in
+  start)
+    if alive; then
+      echo "VFA 1X2 SHADOW WATCHER: RUNNING — PID $(cat "$PIDFILE")"
+      exit 0
+    fi
+    rm -f "$PIDFILE"
+    nohup "${CMD[@]}" >>"$LOG" 2>&1 < /dev/null &
+    echo $! > "$PIDFILE"
+    sleep 0.6
+    if alive; then
+      echo "VFA 1X2 SHADOW WATCHER: RUNNING — PID $(cat "$PIDFILE")"
+      echo "LOG: $LOG"
+    else
+      echo "ERROR: 1X2 shadow watcher failed to start"
+      tail -80 "$LOG" || true
+      exit 1
+    fi
+    ;;
+  stop)
+    if alive; then
+      p="$(cat "$PIDFILE")"
+      kill "$p" 2>/dev/null || true
+      for _ in 1 2 3 4 5 6 7 8 9 10; do
+        kill -0 "$p" 2>/dev/null || break
+        sleep 0.2
+      done
+    fi
+    rm -f "$PIDFILE"
+    echo "VFA 1X2 SHADOW WATCHER: STOPPED"
+    ;;
+  restart)
+    "$0" stop
+    "$0" start
+    ;;
+  status)
+    if alive; then
+      echo "VFA 1X2 SHADOW WATCHER: RUNNING — PID $(cat "$PIDFILE")"
+      echo "LOG: $LOG"
+    else
+      echo "VFA 1X2 SHADOW WATCHER: STOPPED"
+      exit 1
+    fi
+    ;;
+  log)
+    tail -120 "$LOG" 2>/dev/null || echo "No 1X2 shadow watcher log yet."
+    ;;
+  follow)
+    touch "$LOG"
+    tail -f "$LOG"
+    ;;
+  foreground)
+    exec "${CMD[@]}"
+    ;;
+  *)
+    echo "Usage: ./vfa_1x2_shadow_watch {start|stop|restart|status|log|follow|foreground}"
+    exit 2
+    ;;
+esac
