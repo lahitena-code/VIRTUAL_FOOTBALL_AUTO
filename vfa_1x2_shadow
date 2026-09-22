@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+PYTHON_BIN="$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')"
+CORE="$ROOT/intelligence/one_x_two_shadow/vfa_1x2_top3_shadow_v1.py"
+
+case "${1:-status}" in
+  train)
+    exec "$PYTHON_BIN" "$CORE" train
+    ;;
+  freeze)
+    shift
+    if [[ $# -ne 1 ]]; then
+      echo "Usage: ./vfa_1x2_shadow freeze <prematch_json_filename>"
+      exit 2
+    fi
+    exec "$PYTHON_BIN" "$CORE" freeze "$1"
+    ;;
+  show)
+    exec "$PYTHON_BIN" "$CORE" show
+    ;;
+  status)
+    exec "$PYTHON_BIN" "$CORE" status
+    ;;
+  *)
+    echo "Usage: ./vfa_1x2_shadow {train|freeze <prematch_json_filename>|show|status}"
+    exit 2
+    ;;
+esac
