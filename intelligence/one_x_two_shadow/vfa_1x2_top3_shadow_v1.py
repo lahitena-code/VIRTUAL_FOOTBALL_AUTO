@@ -15,6 +15,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path("/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO")
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 SOURCE_DB = ROOT / "research" / "one_x_two_capture_v2" / "vfa_1x2_capture_hbv1_v2.sqlite"
 PREMATCH_DIR = ROOT / "raw_data" / "prematch_har"
 MODEL_DIR = ROOT / "intelligence" / "one_x_two_shadow" / "model"
