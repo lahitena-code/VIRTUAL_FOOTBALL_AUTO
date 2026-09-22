@@ -1,0 +1,32 @@
+{
+  "project_id": "VIRTUAL_FOOTBALL_AUTO",
+  "round_identity": "LEAGUE_KEY_PLUS_EXACT_KICKOFF_UTC",
+  "partial_round_policy": "PRESERVE_FOR_TEAM_AND_LEAGUE_HISTORY_EXCLUDE_FROM_ROUND_REGIME_LEARNING",
+  "leagues": {
+    "sv:category:202120001": {
+      "league_name": "England",
+      "expected_fixture_count": 10,
+      "expected_participant_count": 20
+    },
+    "sv:category:202120002": {
+      "league_name": "Spain",
+      "expected_fixture_count": 10,
+      "expected_participant_count": 20
+    },
+    "sv:category:202120003": {
+      "league_name": "Italy",
+      "expected_fixture_count": 10,
+      "expected_participant_count": 20
+    },
+    "sv:category:202120004": {
+      "league_name": "Germany",
+      "expected_fixture_count": 9,
+      "expected_participant_count": 18
+    },
+    "sv:category:202120005": {
+      "league_name": "France",
+      "expected_fixture_count": 9,
+      "expected_participant_count": 18
+    }
+  }
+}

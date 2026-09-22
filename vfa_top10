@@ -1,0 +1,1553 @@
+#!/usr/bin/env python3
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+ROOT = Path(
+    "/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+)
+
+PREMATCH_DIR = (
+    ROOT
+    / "raw_data"
+    / "prematch_har"
+)
+
+FREEZE_DIR = (
+    ROOT
+    / "intelligence"
+    / "v6_1_shadow"
+    / "freezes"
+)
+
+if str(ROOT) not in sys.path:
+    sys.path.insert(
+        0,
+        str(ROOT),
+    )
+
+from intelligence import v6_1_top10_split_freeze as v61
+
+
+EXPECTED_EXPERIMENT = (
+    "V6_1_TOP10_SPLIT_RESEARCH_20260920"
+)
+
+EXPECTED_MODEL = (
+    "VFA_V6_1_SELECTIVE_TOPN_RESEARCH_20260920"
+)
+
+
+def die(message: str) -> None:
+    raise SystemExit(
+        "\nSAFETY STOP: "
+        + message
+        + "\n"
+    )
+
+
+def sha256_file(
+    path: Path,
+) -> str:
+    h = hashlib.sha256()
+
+    with path.open(
+        "rb"
+    ) as f:
+        for chunk in iter(
+            lambda: f.read(
+                1024 * 1024
+            ),
+            b"",
+        ):
+            h.update(
+                chunk
+            )
+
+    return h.hexdigest()
+
+
+def parse_utc(
+    value: str,
+) -> datetime:
+    dt = datetime.fromisoformat(
+        str(value).replace(
+            "Z",
+            "+00:00",
+        )
+    )
+
+    if dt.tzinfo is None:
+        die(
+            f"Timezone missing from timestamp: {value}"
+        )
+
+    return dt.astimezone(
+        timezone.utc
+    )
+
+
+def iso_from_epoch_ms(
+    value,
+) -> str:
+    try:
+        ms = int(
+            value
+        )
+    except Exception:
+        die(
+            f"Invalid kickoff epoch: {value!r}"
+        )
+
+    return (
+        datetime.fromtimestamp(
+            ms / 1000.0,
+            tz=timezone.utc,
+        )
+        .isoformat()
+        .replace(
+            "+00:00",
+            "Z",
+        )
+    )
+
+
+def newest_prematch() -> Path:
+    files = list(
+        PREMATCH_DIR.glob(
+            "VFA_prematch_api_*.json"
+        )
+    )
+
+    if not files:
+        die(
+            "No VFA_prematch_api_*.json file found "
+            "in raw_data/prematch_har."
+        )
+
+    return max(
+        files,
+        key=lambda p: p.stat().st_mtime_ns,
+    )
+
+
+def load_document(
+    path: Path,
+) -> dict:
+    try:
+        with path.open(
+            "r",
+            encoding="utf-8",
+        ) as f:
+            document = json.load(
+                f
+            )
+
+    except Exception as e:
+        die(
+            f"Could not read JSON: {e}"
+        )
+
+    if not isinstance(
+        document,
+        dict,
+    ):
+        die(
+            "Prematch JSON root is not an object."
+        )
+
+    if (
+        document.get(
+            "project"
+        )
+        !=
+        "VIRTUAL_FOOTBALL_AUTO"
+    ):
+        die(
+            "Wrong project identity."
+        )
+
+    if (
+        document.get(
+            "collectorVersion"
+        )
+        !=
+        "SPORTYBET_PREMATCH_BROWSER_V1"
+    ):
+        die(
+            "Unexpected prematch collector version."
+        )
+
+    events = document.get(
+        "canonicalEvents"
+    )
+
+    if not isinstance(
+        events,
+        list,
+    ):
+        die(
+            "canonicalEvents list missing."
+        )
+
+    if not events:
+        die(
+            "canonicalEvents is empty."
+        )
+
+    expected_count = document.get(
+        "canonicalPrematchCount"
+    )
+
+    if (
+        expected_count is not None
+        and int(
+            expected_count
+        )
+        != len(
+            events
+        )
+    ):
+        die(
+            "canonicalPrematchCount does not "
+            "match canonicalEvents length."
+        )
+
+    return document
+
+
+def find_o15_candidate(
+    raw_event: dict,
+):
+    markets = raw_event.get(
+        "markets"
+    )
+
+    if not isinstance(
+        markets,
+        list,
+    ):
+        return None
+
+    matches = []
+
+    for market in markets:
+
+        if not isinstance(
+            market,
+            dict,
+        ):
+            continue
+
+        if str(
+            market.get(
+                "specifier",
+                "",
+            )
+        ).strip() != "total=1.5":
+            continue
+
+        if str(
+            market.get(
+                "id",
+                "",
+            )
+        ).strip() != "18":
+            continue
+
+        if market.get(
+            "banned"
+        ) is True:
+            continue
+
+        if market.get(
+            "status"
+        ) not in (
+            0,
+            "0",
+            None,
+        ):
+            continue
+
+        outcomes = market.get(
+            "outcomes"
+        )
+
+        if not isinstance(
+            outcomes,
+            list,
+        ):
+            continue
+
+        for outcome in outcomes:
+
+            if not isinstance(
+                outcome,
+                dict,
+            ):
+                continue
+
+            if str(
+                outcome.get(
+                    "desc",
+                    "",
+                )
+            ).strip().lower() != "over 1.5":
+                continue
+
+            if outcome.get(
+                "isActive"
+            ) not in (
+                1,
+                True,
+                "1",
+            ):
+                continue
+
+            try:
+                odds = float(
+                    outcome[
+                        "odds"
+                    ]
+                )
+
+                probability = float(
+                    outcome[
+                        "probability"
+                    ]
+                )
+
+            except Exception:
+                continue
+
+            if not (
+                math.isfinite(
+                    odds
+                )
+                and
+                math.isfinite(
+                    probability
+                )
+                and
+                odds > 1.0
+                and
+                0.0
+                <= probability
+                <= 1.0
+            ):
+                continue
+
+            matches.append(
+                {
+                    "market":
+                        "TOTALS",
+
+                    "line":
+                        "1.5",
+
+                    "selection":
+                        "OVER",
+
+                    "odds":
+                        odds,
+
+                    "sourceProbability":
+                        probability,
+                }
+            )
+
+    if len(
+        matches
+    ) > 1:
+        die(
+            "More than one active Over 1.5 "
+            "candidate found for an event."
+        )
+
+    return (
+        matches[0]
+        if matches
+        else None
+    )
+
+
+def build_events(
+    document: dict,
+    source_sha: str,
+):
+    captured = document.get(
+        "capturedAtUTC"
+    )
+
+    if not captured:
+        die(
+            "capturedAtUTC missing."
+        )
+
+    capture_dt = parse_utc(
+        captured
+    )
+
+    canonical = document[
+        "canonicalEvents"
+    ]
+
+    event_ids = set()
+    game_ids = set()
+
+    events = []
+    source_lookup = {}
+
+    missing_o15 = []
+
+    for index, row in enumerate(
+        canonical,
+        1,
+    ):
+        if not isinstance(
+            row,
+            dict,
+        ):
+            die(
+                f"Canonical row #{index} is not an object."
+            )
+
+        event_id = str(
+            row.get(
+                "eventId",
+                "",
+            )
+        ).strip()
+
+        game_id = str(
+            row.get(
+                "gameId",
+                "",
+            )
+        ).strip()
+
+        home = str(
+            row.get(
+                "homeTeamName",
+                "",
+            )
+        ).strip()
+
+        away = str(
+            row.get(
+                "awayTeamName",
+                "",
+            )
+        ).strip()
+
+        if not event_id:
+            die(
+                f"Canonical row #{index} missing eventId."
+            )
+
+        if not game_id:
+            die(
+                f"{event_id}: missing gameId."
+            )
+
+        if not home or not away:
+            die(
+                f"{event_id}: missing team identity."
+            )
+
+        if event_id in event_ids:
+            die(
+                f"Duplicate eventId: {event_id}"
+            )
+
+        if game_id in game_ids:
+            die(
+                f"Duplicate gameId: {game_id}"
+            )
+
+        event_ids.add(
+            event_id
+        )
+
+        game_ids.add(
+            game_id
+        )
+
+        raw_event = row.get(
+            "event"
+        )
+
+        if not isinstance(
+            raw_event,
+            dict,
+        ):
+            die(
+                f"{event_id}: raw event object missing."
+            )
+
+        if str(
+            raw_event.get(
+                "eventId",
+                "",
+            )
+        ) != event_id:
+            die(
+                f"{event_id}: nested eventId mismatch."
+            )
+
+        if str(
+            raw_event.get(
+                "gameId",
+                "",
+            )
+        ) != game_id:
+            die(
+                f"{event_id}: nested gameId mismatch."
+            )
+
+        match_status = str(
+            raw_event.get(
+                "matchStatus",
+                "",
+            )
+        ).strip()
+
+        if match_status != "Not start":
+            die(
+                f"{event_id}: capture status was "
+                f"{match_status!r}, not 'Not start'."
+            )
+
+        kickoff_ms = (
+            raw_event.get(
+                "estimateStartTime"
+            )
+            or
+            row.get(
+                "estimateStartTime"
+            )
+        )
+
+        kickoff_utc = iso_from_epoch_ms(
+            kickoff_ms
+        )
+
+        kickoff_dt = parse_utc(
+            kickoff_utc
+        )
+
+        if capture_dt >= kickoff_dt:
+            die(
+                f"{event_id}: source capture was "
+                "not before kickoff."
+            )
+
+        sport = raw_event.get(
+            "sport"
+        )
+
+        if not isinstance(
+            sport,
+            dict,
+        ):
+            die(
+                f"{event_id}: sport object missing."
+            )
+
+        category = sport.get(
+            "category"
+        )
+
+        if not isinstance(
+            category,
+            dict,
+        ):
+            die(
+                f"{event_id}: sport category missing."
+            )
+
+        league = str(
+            category.get(
+                "name",
+                "",
+            )
+        ).strip()
+
+        if not league:
+            die(
+                f"{event_id}: league/category name missing."
+            )
+
+        candidate = find_o15_candidate(
+            raw_event
+        )
+
+        if candidate is None:
+            missing_o15.append(
+                event_id
+            )
+
+            candidates = []
+
+        else:
+            candidates = [
+                candidate
+            ]
+
+        events.append(
+            {
+                "eventId":
+                    event_id,
+
+                "freezeId":
+                    (
+                        "SOURCE_JSON::"
+                        + event_id
+                    ),
+
+                "sourceBatchId":
+                    (
+                        "SOURCE_JSON::"
+                        + source_sha
+                    ),
+
+                "capturedAtUTC":
+                    captured,
+
+                "kickoffUTC":
+                    kickoff_utc,
+
+                "league":
+                    league,
+
+                "homeTeam":
+                    home,
+
+                "awayTeam":
+                    away,
+
+                "candidates":
+                    candidates,
+            }
+        )
+
+        source_lookup[
+            event_id
+        ] = {
+            "gameId":
+                game_id,
+
+            "home":
+                home,
+
+            "away":
+                away,
+
+            "kickoffUTC":
+                kickoff_utc,
+
+            "league":
+                league,
+        }
+
+    return (
+        events,
+        source_lookup,
+        missing_o15,
+        capture_dt,
+    )
+
+
+def enrich_ranked(
+    ranked,
+    source_lookup,
+):
+    output = []
+
+    for index, item in enumerate(
+        ranked,
+        1,
+    ):
+        event_id = str(
+            item[
+                "eventId"
+            ]
+        )
+
+        source = source_lookup.get(
+            event_id
+        )
+
+        if source is None:
+            die(
+                f"Selected event missing from source: {event_id}"
+            )
+
+        output.append(
+            {
+                "overallRank":
+                    index,
+
+                "eventId":
+                    event_id,
+
+                "gameId":
+                    source[
+                        "gameId"
+                    ],
+
+                "league":
+                    source[
+                        "league"
+                    ],
+
+                "homeTeam":
+                    source[
+                        "home"
+                    ],
+
+                "awayTeam":
+                    source[
+                        "away"
+                    ],
+
+                "kickoffUTC":
+                    source[
+                        "kickoffUTC"
+                    ],
+
+                "market":
+                    "TOTALS",
+
+                "line":
+                    "1.5",
+
+                "selection":
+                    "OVER",
+
+                "pick":
+                    "OVER_1.5",
+
+                "odds":
+                    float(
+                        item[
+                            "odds"
+                        ]
+                    ),
+
+                "sourceProbability":
+                    float(
+                        item[
+                            "sourceProbability"
+                        ]
+                    ),
+            }
+        )
+
+    return output
+
+
+def make_groups(
+    ranked,
+):
+    top_a = []
+    top_b = []
+
+    for item in ranked:
+        rank = int(
+            item[
+                "overallRank"
+            ]
+        )
+
+        if rank <= 5:
+            row = {
+                **item,
+                "group":
+                    "TOP5_A",
+                "groupRank":
+                    rank,
+            }
+
+            top_a.append(
+                row
+            )
+
+        elif rank <= 10:
+            row = {
+                **item,
+                "group":
+                    "TOP5_B",
+                "groupRank":
+                    rank - 5,
+            }
+
+            top_b.append(
+                row
+            )
+
+    return {
+        "TOP5_A":
+            top_a,
+
+        "TOP5_B":
+            top_b,
+    }
+
+
+def print_output(
+    path,
+    source_sha,
+    document,
+    ranked,
+    groups,
+    missing_o15,
+    now,
+    first_kickoff,
+):
+    print()
+    print(
+        "=" * 122
+    )
+
+    print(
+        "VIRTUAL_FOOTBALL_AUTO — PERMANENT LIGHTNING TOP10 5+5"
+    )
+
+    print(
+        "=" * 122
+    )
+
+    print(
+        "FILE              :",
+        path.name,
+    )
+
+    print(
+        "SHA256            :",
+        source_sha,
+    )
+
+    print(
+        "SOURCE CAPTURE    :",
+        document[
+            "capturedAtUTC"
+        ],
+    )
+
+    print(
+        "CANONICAL EVENTS  :",
+        len(
+            document[
+                "canonicalEvents"
+            ]
+        ),
+    )
+
+    print(
+        "O1.5 COVERAGE     :",
+        (
+            len(
+                document[
+                    "canonicalEvents"
+                ]
+            )
+            -
+            len(
+                missing_o15
+            )
+        ),
+    )
+
+    print(
+        "TOP5_A            :",
+        len(
+            groups[
+                "TOP5_A"
+            ]
+        ),
+    )
+
+    print(
+        "TOP5_B            :",
+        len(
+            groups[
+                "TOP5_B"
+            ]
+        ),
+    )
+
+    print(
+        "TOTAL SELECTED    :",
+        len(
+            ranked
+        ),
+    )
+
+    print()
+
+    print(
+        f'{"RANK":<6}'
+        f'{"GROUP":<9}'
+        f'{"FIXTURE":<16}'
+        f'{"LEAGUE":<12}'
+        f'{"MARKET":<10}'
+        f'{"ODDS":<8}'
+        f'{"PROBABILITY":<14}'
+        f'{"KICKOFF":<22}'
+        f'{"EVENT ID"}'
+    )
+
+    print(
+        "-" * 122
+    )
+
+    group_lookup = {}
+
+    for item in groups[
+        "TOP5_A"
+    ]:
+        group_lookup[
+            item[
+                "eventId"
+            ]
+        ] = "TOP5_A"
+
+    for item in groups[
+        "TOP5_B"
+    ]:
+        group_lookup[
+            item[
+                "eventId"
+            ]
+        ] = "TOP5_B"
+
+    for item in ranked:
+        fixture = (
+            f'{item["homeTeam"]}'
+            f'-'
+            f'{item["awayTeam"]}'
+        )
+
+        print(
+            f'{item["overallRank"]:<6}'
+            f'{group_lookup[item["eventId"]]:<9}'
+            f'{fixture:<16}'
+            f'{item["league"]:<12}'
+            f'{"O1.5":<10}'
+            f'{item["odds"]:<8.2f}'
+            f'{item["sourceProbability"]:<14.9f}'
+            f'{item["kickoffUTC"]:<22}'
+            f'{item["eventId"]}'
+        )
+
+    print(
+        "-" * 122
+    )
+
+    print()
+
+    print(
+        "FIRST KICKOFF     :",
+        first_kickoff
+        .isoformat()
+        .replace(
+            "+00:00",
+            "Z",
+        ),
+    )
+
+    print(
+        "LIGHTNING NOW     :",
+        now
+        .isoformat()
+        .replace(
+            "+00:00",
+            "Z",
+        ),
+    )
+
+
+def freeze_path_for(
+    source: Path,
+) -> Path:
+    prefix = (
+        "VFA_prematch_api_"
+    )
+
+    stem = source.stem
+
+    suffix = (
+        stem[
+            len(
+                prefix
+            ):
+        ]
+        if stem.startswith(
+            prefix
+        )
+        else stem
+    )
+
+    return (
+        FREEZE_DIR
+        /
+        (
+            "V6_1_TOP10_SPLIT_"
+            + suffix
+            + ".json"
+        )
+    )
+
+
+def write_freeze(
+    source,
+    source_sha,
+    document,
+    ranked,
+    groups,
+    capture_dt,
+    now,
+    first_kickoff,
+):
+    if capture_dt >= first_kickoff:
+        die(
+            "Source capture was not prospective."
+        )
+
+    if now >= first_kickoff:
+        print()
+        print(
+            "FREEZE STATUS     : REFUSED — FIRST KICKOFF ALREADY PASSED"
+        )
+
+        print(
+            "OUTPUT STATUS     : DISPLAY ONLY"
+        )
+
+        return
+
+    if not ranked:
+        die(
+            "No qualifying selections; refusing empty freeze."
+        )
+
+    FREEZE_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    output = freeze_path_for(
+        source
+    )
+
+    sidecar = output.with_suffix(
+        ".sha256"
+    )
+
+    if output.exists():
+        try:
+            existing = json.loads(
+                output.read_text(
+                    encoding="utf-8"
+                )
+            )
+        except Exception:
+            die(
+                f"Existing freeze is unreadable: {output}"
+            )
+
+        if (
+            existing.get(
+                "sourceSHA256"
+            )
+            == source_sha
+            and
+            existing.get(
+                "experimentId"
+            )
+            == EXPECTED_EXPERIMENT
+        ):
+            print()
+            print(
+                "FREEZE STATUS     : ALREADY FROZEN"
+            )
+
+            print(
+                "FREEZE FILE       :",
+                output,
+            )
+
+            print(
+                "FREEZE SHA256     :",
+                sha256_file(
+                    output
+                ),
+            )
+
+            return
+
+        die(
+            f"Freeze filename already exists with "
+            f"different identity: {output}"
+        )
+
+    policy = v61.load_policy()
+
+    freeze_document = {
+        "project":
+            "VIRTUAL_FOOTBALL_AUTO",
+
+        "reportVersion":
+            "VFA_V6_1_DIRECT_SOURCE_TOP10_SPLIT_FREEZE_1.0",
+
+        "experimentId":
+            EXPECTED_EXPERIMENT,
+
+        "modelVersion":
+            EXPECTED_MODEL,
+
+        "lifecycle":
+            "RESEARCH_ONLY",
+
+        "authorization":
+            "SHADOW_ONLY",
+
+        "decisionAuthority":
+            "PASS_ONLY",
+
+        "automaticStaking":
+            False,
+
+        "selectionSource":
+            "GENUINE_CAPTURED_SPORTYBET_PREMATCH_JSON",
+
+        "mainDatabaseMode":
+            "NOT_REQUIRED_FOR_PREKICKOFF_SELECTION",
+
+        "mainDatabaseWrites":
+            0,
+
+        "sourceFilename":
+            source.name,
+
+        "sourceSHA256":
+            source_sha,
+
+        "sourceBatchId":
+            (
+                "SOURCE_JSON_PENDING_DB_IMPORT::"
+                + source_sha[
+                    :32
+                ]
+            ),
+
+        "sourceCapturedAtUTC":
+            document[
+                "capturedAtUTC"
+            ],
+
+        "freezeCreatedAtUTC":
+            now
+            .isoformat()
+            .replace(
+                "+00:00",
+                "Z",
+            ),
+
+        "firstKickoffUTC":
+            first_kickoff
+            .isoformat()
+            .replace(
+                "+00:00",
+                "Z",
+            ),
+
+        "selector": {
+            "family":
+                v61.CONFIG.family,
+
+            "minimumOdds":
+                v61.CONFIG.min_odds,
+
+            "maximumOdds":
+                v61.CONFIG.max_odds,
+
+            "maximumPerLeague":
+                v61.CONFIG.max_per_league,
+
+            "combinedTopN":
+                v61.COMBINED_TOP_N,
+
+            "groupSize":
+                v61.GROUP_SIZE,
+
+            "ranking":
+                "SOURCE_PROBABILITY_DESC_ODDS_ASC_EVENT_ID_ASC",
+        },
+
+        "eligibleSelectionCount":
+            len(
+                ranked
+            ),
+
+        "groups": {
+            "TOP5_A": {
+                "role":
+                    "PRIMARY",
+
+                "overallRankStart":
+                    1,
+
+                "overallRankEnd":
+                    5,
+
+                "selectionCount":
+                    len(
+                        groups[
+                            "TOP5_A"
+                        ]
+                    ),
+
+                "selections":
+                    groups[
+                        "TOP5_A"
+                    ],
+            },
+
+            "TOP5_B": {
+                "role":
+                    "SECONDARY",
+
+                "overallRankStart":
+                    6,
+
+                "overallRankEnd":
+                    10,
+
+                "selectionCount":
+                    len(
+                        groups[
+                            "TOP5_B"
+                        ]
+                    ),
+
+                "selections":
+                    groups[
+                        "TOP5_B"
+                    ],
+            },
+        },
+
+        "combinedSelections":
+            ranked,
+
+        "scorecardStatus":
+            "PENDING_RESULTS",
+
+        "status":
+            (
+                "V6_1_PROSPECTIVE_TOP10_SPLIT_FREEZE_PASS"
+                if len(
+                    ranked
+                )
+                == 10
+                else
+                "V6_1_PROSPECTIVE_TOP10_SPLIT_PARTIAL_FREEZE_PASS"
+            ),
+
+        "policySnapshot":
+            policy,
+    }
+
+    payload = (
+        json.dumps(
+            freeze_document,
+            indent=2,
+            sort_keys=True,
+        )
+        +
+        "\n"
+    )
+
+    with output.open(
+        "x",
+        encoding="utf-8",
+    ) as f:
+        f.write(
+            payload
+        )
+
+    digest = sha256_file(
+        output
+    )
+
+    with sidecar.open(
+        "x",
+        encoding="utf-8",
+    ) as f:
+        f.write(
+            f"{digest}  {output.name}\n"
+        )
+
+    os.chmod(
+        output,
+        0o444,
+    )
+
+    os.chmod(
+        sidecar,
+        0o444,
+    )
+
+    print()
+    print(
+        "FREEZE STATUS     : WRITTEN"
+    )
+
+    print(
+        "FREEZE FILE       :",
+        output,
+    )
+
+    print(
+        "FREEZE SHA256     :",
+        digest,
+    )
+
+    print(
+        "FREEZE MODE       : READ ONLY"
+    )
+
+    print(
+        "DB WRITES         : 0"
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=(
+            "Permanent VIRTUAL_FOOTBALL_AUTO "
+            "Lightning Top-10 5+5 runner."
+        )
+    )
+
+    parser.add_argument(
+        "--file",
+        type=Path,
+        default=None,
+        help=(
+            "Specific prematch JSON. "
+            "Default: newest VFA_prematch_api_*.json."
+        ),
+    )
+
+    parser.add_argument(
+        "--display-only",
+        action="store_true",
+        help=(
+            "Print selections but never create "
+            "the prospective freeze."
+        ),
+    )
+
+    args = parser.parse_args()
+
+    # --------------------------------------------------------------
+    # Verify installed V6.1 contract.
+    # --------------------------------------------------------------
+
+    if (
+        v61.EXPERIMENT_ID
+        !=
+        EXPECTED_EXPERIMENT
+    ):
+        die(
+            "Installed Top-10 experiment identity changed."
+        )
+
+    if (
+        v61.MODEL_VERSION
+        !=
+        EXPECTED_MODEL
+    ):
+        die(
+            "Installed V6.1 model identity changed."
+        )
+
+    if (
+        v61.CONFIG.family
+        !=
+        "O15_ONLY"
+        or
+        float(
+            v61.CONFIG.min_odds
+        )
+        != 1.35
+        or
+        float(
+            v61.CONFIG.max_odds
+        )
+        != 3.0
+        or
+        int(
+            v61.CONFIG.max_per_league
+        )
+        != 3
+        or
+        int(
+            v61.COMBINED_TOP_N
+        )
+        != 10
+        or
+        int(
+            v61.GROUP_SIZE
+        )
+        != 5
+    ):
+        die(
+            "Installed selector policy no longer "
+            "matches the verified 5+5 contract."
+        )
+
+    path = (
+        args.file.resolve()
+        if args.file is not None
+        else newest_prematch().resolve()
+    )
+
+    if not path.is_file():
+        die(
+            f"Prematch file not found: {path}"
+        )
+
+    document = load_document(
+        path
+    )
+
+    source_sha = sha256_file(
+        path
+    )
+
+    (
+        events,
+        source_lookup,
+        missing_o15,
+        capture_dt,
+    ) = build_events(
+        document,
+        source_sha,
+    )
+
+    ranked_raw = v61.select_ranked(
+        events,
+        v61.COMBINED_TOP_N,
+    )
+
+    v61.validate_ranked(
+        ranked_raw
+    )
+
+    ranked = enrich_ranked(
+        ranked_raw,
+        source_lookup,
+    )
+
+    groups = make_groups(
+        ranked
+    )
+
+    all_kickoffs = [
+        parse_utc(
+            event[
+                "kickoffUTC"
+            ]
+        )
+        for event in events
+    ]
+
+    first_kickoff = min(
+        all_kickoffs
+    )
+
+    now = datetime.now(
+        timezone.utc
+    )
+
+    print_output(
+        path,
+        source_sha,
+        document,
+        ranked,
+        groups,
+        missing_o15,
+        now,
+        first_kickoff,
+    )
+
+    print()
+
+    print(
+        "SOURCE PREMATCH    :",
+        (
+            "YES"
+            if capture_dt
+            <
+            first_kickoff
+            else
+            "NO"
+        ),
+    )
+
+    print(
+        "FREEZE ALLOWED NOW:",
+        (
+            "YES"
+            if now
+            <
+            first_kickoff
+            else
+            "NO"
+        ),
+    )
+
+    print(
+        "AUTOMATIC STAKING : DISABLED"
+    )
+
+    print(
+        "DECISION AUTHORITY : PASS_ONLY"
+    )
+
+    if args.display_only:
+        print()
+
+        print(
+            "ACTION            : DISPLAY ONLY"
+        )
+
+        return
+
+    write_freeze(
+        path,
+        source_sha,
+        document,
+        ranked,
+        groups,
+        capture_dt,
+        now,
+        first_kickoff,
+    )
+
+
+if __name__ == "__main__":
+    main()

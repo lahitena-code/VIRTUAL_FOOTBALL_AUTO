@@ -1,0 +1,40 @@
+VFA INTELLIGENCE V2 FINAL PATCH
+Built: 2026-09-16
+Purpose: parallel shadow intelligence only
+Main DB included: NO
+Historical DB included: NO
+Phase-2 files modified: NO
+Shadow SQLite included: NO (created on first run)
+
+FILES:
+intelligence/README.md
+intelligence/V2_UPGRADE_SUMMARY.md
+intelligence/__init__.py
+intelligence/audit_project_v1.py
+intelligence/audit_v2.py
+intelligence/core.py
+intelligence/evaluate_v2_diagnostic.py
+intelligence/learning_policy_v1.json
+intelligence/learning_policy_v2.json
+intelligence/learning_status.py
+intelligence/learning_status_v2.py
+intelligence/models/odds_history_stack_v1.json
+intelligence/models/vfa_intelligence_v2_policy.json
+intelligence/predict_matrix_v1.py
+intelligence/predict_matrix_v2.py
+intelligence/promotion_gate.py
+intelligence/promotion_gate_v2.py
+intelligence/reports/INTELLIGENCE_UPGRADE_SUMMARY.md
+intelligence/reports/odds_history_stack_validation_v1.json
+intelligence/reports/project_intelligence_audit_v1.json
+intelligence/settle_matrix_v1.py
+intelligence/settle_matrix_v2.py
+intelligence/shadow_schema_v1.sql
+intelligence/shadow_schema_v2.sql
+intelligence/status.py
+intelligence/status_v2.py
+intelligence/train_stack_v1.py
+intelligence/v2_core.py
+intelligence/v2_reports/v2_retrospective_diagnostic.json
+tests/test_intelligence_lab.py
+tests/test_intelligence_v2.py

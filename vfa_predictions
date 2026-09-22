@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+LATEST="$ROOT/reports/v6_1_live/latest_predictions.txt"
+HISTORY="$ROOT/reports/v6_1_live/history"
+
+show_latest() {
+  if [ ! -f "$LATEST" ]; then
+    echo "No prospective prediction report has been written yet."
+    echo "Waiting for the next successful automatic freeze."
+    return 0
+  fi
+  cat "$LATEST"
+}
+
+case "${1:-show}" in
+  show)
+    show_latest
+    ;;
+  follow)
+    while true; do
+      clear || true
+      echo "VFA LIVE PREDICTIONS — auto-refresh every 2 seconds"
+      echo "Press Ctrl+C to leave this view."
+      echo
+      show_latest
+      sleep 2
+    done
+    ;;
+  history)
+    if [ ! -d "$HISTORY" ]; then
+      echo "No prediction history yet."
+      exit 0
+    fi
+    ls -1t "$HISTORY"/*.txt 2>/dev/null || echo "No prediction history yet."
+    ;;
+  *)
+    echo "Usage: ./vfa_predictions {show|follow|history}"
+    exit 2
+    ;;
+esac

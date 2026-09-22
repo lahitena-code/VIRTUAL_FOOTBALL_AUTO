@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+PORT="8765"
+SERVER="$ROOT/intelligence/vfa_bridge_receiver.py"
+TOKEN_FILE="$ROOT/.vfa_bridge_token"
+PIDFILE="$ROOT/.vfa_bridge.pid"
+LOG="$ROOT/logs/vfa_bridge.log"
+
+alive(){ [ -f "$PIDFILE" ] && pid="$(cat "$PIDFILE" 2>/dev/null)" && [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; }
+
+case "${1:-status}" in
+start)
+  if alive; then echo "VFA BRIDGE ALREADY RUNNING — PID $(cat "$PIDFILE")"; exit 0; fi
+  rm -f "$PIDFILE"
+  nohup python -u "$SERVER" --port "$PORT" >>"$LOG" 2>&1 </dev/null &
+  pid=$!; echo "$pid" >"$PIDFILE"; sleep 0.5
+  kill -0 "$pid" 2>/dev/null || { echo "ERROR: bridge failed"; tail -50 "$LOG"; exit 1; }
+  echo "VFA BRIDGE STARTED — PID $pid — PORT $PORT"
+  echo "LOCAL HEALTH: http://127.0.0.1:$PORT/health"
+  ;;
+stop)
+  if ! alive; then echo "VFA BRIDGE IS NOT RUNNING"; rm -f "$PIDFILE"; exit 0; fi
+  pid="$(cat "$PIDFILE")"; kill "$pid" 2>/dev/null || true; sleep 0.4; kill -9 "$pid" 2>/dev/null || true
+  rm -f "$PIDFILE"; echo "VFA BRIDGE STOPPED"
+  ;;
+restart) "$0" stop; "$0" start ;;
+status) if alive; then echo "VFA BRIDGE: RUNNING — PID $(cat "$PIDFILE") — PORT $PORT"; else echo "VFA BRIDGE: STOPPED"; fi ;;
+health) python - <<PY
+import urllib.request
+print(urllib.request.urlopen("http://127.0.0.1:$PORT/health",timeout=3).read().decode())
+PY
+;;
+token) cat "$TOKEN_FILE" ;;
+log) tail -100 "$LOG" 2>/dev/null || true ;;
+follow) touch "$LOG"; tail -f "$LOG" ;;
+foreground) exec python -u "$SERVER" --port "$PORT" ;;
+*) echo "Usage: ./vfa_bridge {start|stop|restart|status|health|token|log|follow|foreground}"; exit 2 ;;
+esac

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+PYTHON_BIN="$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')"
+
+case "${1:-run}" in
+  run)
+    exec "$PYTHON_BIN" "$ROOT/research/one_x_two_walkforward_v1/vfa_1x2_walkforward_v1.py"
+    ;;
+  show)
+    if [[ ! -f "$ROOT/reports/one_x_two_walkforward_v1/latest_walkforward_v1.txt" ]]; then
+      echo "NO WALK-FORWARD REPORT YET"
+      exit 0
+    fi
+    cat "$ROOT/reports/one_x_two_walkforward_v1/latest_walkforward_v1.txt"
+    ;;
+  *)
+    echo "Usage: ./vfa_1x2_wf {run|show}"
+    exit 2
+    ;;
+esac

@@ -1,0 +1,21 @@
+{
+  "contractVersion": "VFA_SHADOW_SOURCE_SELECTION_CONTRACT_V1",
+  "project": "VIRTUAL_FOOTBALL_AUTO",
+  "purpose": "PRE_RESULT_PROSPECTIVE_SHADOW_DESIGNATION",
+  "selectionRule": "For an eligible event, use the latest sealed prematch_freeze available at the shadow decision timestamp, provided captured_at_utc is after protocol activation and strictly before kickoff.",
+  "canonicalSimilarityFreezeDependency": false,
+  "reasonCanonicalTableNotUsed": "canonical_similarity_freezes requires a sealed odds_result_pair and is therefore a post-result supervised/evaluation designation.",
+  "requirements": [
+    "PREMATCH_FREEZE_SEALED",
+    "CAPTURE_AFTER_PROTOCOL_ACTIVATION",
+    "CAPTURE_BEFORE_KICKOFF",
+    "CAPTURE_NOT_AFTER_DECISION_TIME",
+    "KICKOFF_AFTER_DECISION_TIME",
+    "NO_RESULT_OBSERVATION_AT_DECISION",
+    "NO_VERIFIED_RESULT_AT_DECISION",
+    "EXACT_LEAGUE_AND_TEAM_IDENTITY"
+  ],
+  "multipleEligibleDirections": "STORE_ALL_ELIGIBLE_FROZEN_POLICY_DIRECTIONS_IN_CHILD_CANDIDATE_LEDGER",
+  "historicalRetuning": "PROHIBITED",
+  "fuzzyIdentityMatching": "PROHIBITED"
+}

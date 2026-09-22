@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+PYTHON_BIN="$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')"
+
+case "${1:-status}" in
+  preflight)
+    exec "$PYTHON_BIN" "$ROOT/research/one_x_two_capture_v2/vfa_1x2_capture_hbv1_v2.py" preflight
+    ;;
+  build)
+    exec "$PYTHON_BIN" "$ROOT/research/one_x_two_capture_v2/vfa_1x2_capture_hbv1_v2.py" build
+    ;;
+  status)
+    exec "$PYTHON_BIN" "$ROOT/research/one_x_two_capture_v2/vfa_1x2_capture_hbv1_v2.py" status
+    ;;
+  *)
+    echo "Usage: ./vfa_1x2_capture_v2 {preflight|build|status}"
+    exit 2
+    ;;
+esac

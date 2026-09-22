@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+cd "$ROOT"
+exec "$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')" -u evaluation/vfa_kickoff_cluster_shadow_v1.py

@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+PY="$ROOT/intelligence/value_shadow/vfa_value_watcher.py"
+PIDFILE="$ROOT/intelligence/value_shadow/vfa_value_watcher.pid"
+LOG="$ROOT/logs/vfa_value_watch.log"
+
+cd "$ROOT"
+mkdir -p "$ROOT/logs" "$ROOT/intelligence/value_shadow"
+
+is_running() {
+  [[ -f "$PIDFILE" ]] || return 1
+  local pid
+  pid="$(cat "$PIDFILE" 2>/dev/null || true)"
+  [[ "$pid" =~ ^[0-9]+$ ]] || return 1
+  kill -0 "$pid" 2>/dev/null
+}
+
+start_watcher() {
+  if is_running; then
+    echo "VFA VALUE WATCHER: ALREADY RUNNING — PID $(cat "$PIDFILE")"
+    echo "LOG: $LOG"
+    return 0
+  fi
+  rm -f "$PIDFILE"
+  nohup python -u "$PY" >> "$LOG" 2>&1 < /dev/null &
+  local pid=$!
+  echo "$pid" > "$PIDFILE"
+  sleep 1
+  if kill -0 "$pid" 2>/dev/null; then
+    echo "VFA VALUE WATCHER STARTED — PID $pid"
+    echo "LOG: $LOG"
+  else
+    echo "VFA VALUE WATCHER FAILED TO START"
+    tail -50 "$LOG" || true
+    rm -f "$PIDFILE"
+    exit 1
+  fi
+}
+
+stop_watcher() {
+  if ! is_running; then
+    echo "VFA VALUE WATCHER IS NOT RUNNING"
+    rm -f "$PIDFILE"
+    return 0
+  fi
+  local pid
+  pid="$(cat "$PIDFILE")"
+  kill "$pid" 2>/dev/null || true
+  for _ in 1 2 3 4 5; do
+    if ! kill -0 "$pid" 2>/dev/null; then
+      rm -f "$PIDFILE"
+      echo "VFA VALUE WATCHER STOPPED"
+      return 0
+    fi
+    sleep 1
+  done
+  kill -9 "$pid" 2>/dev/null || true
+  rm -f "$PIDFILE"
+  echo "VFA VALUE WATCHER STOPPED — forced after timeout"
+}
+
+status_watcher() {
+  if is_running; then
+    echo "VFA VALUE WATCHER: RUNNING — PID $(cat "$PIDFILE")"
+    echo "LOG: $LOG"
+    return 0
+  fi
+  echo "VFA VALUE WATCHER: STOPPED"
+  return 1
+}
+
+case "${1:-status}" in
+  start)      start_watcher ;;
+  stop)       stop_watcher ;;
+  restart)    stop_watcher; start_watcher ;;
+  status)     status_watcher ;;
+  log)        tail -100 "$LOG" ;;
+  follow)     touch "$LOG"; tail -f "$LOG" ;;
+  foreground) exec python -u "$PY" ;;
+  *)
+    echo "Usage: ./vfa_value_watch {start|stop|restart|status|log|follow|foreground}"
+    exit 2
+    ;;
+esac

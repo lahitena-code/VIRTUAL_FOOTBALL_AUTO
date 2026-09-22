@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+cd "$ROOT"
+
+if [[ $# -eq 0 ]]; then
+  set -- status
+fi
+
+exec python -m intelligence.value_shadow.vfa_value_challenger_v1 "$@"

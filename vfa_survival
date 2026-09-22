@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+PYTHON_BIN="$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')"
+
+case "${1:-show}" in
+  freeze)
+    shift
+    exec "$PYTHON_BIN" "$ROOT/intelligence/survival_shadow/vfa_tier_a_survival_v1.py" freeze "$@"
+    ;;
+  show)
+    exec "$PYTHON_BIN" "$ROOT/intelligence/survival_shadow/vfa_tier_a_survival_v1.py" show
+    ;;
+  score)
+    exec "$PYTHON_BIN" "$ROOT/intelligence/survival_shadow/vfa_tier_a_survival_v1.py" score
+    ;;
+  *)
+    echo "Usage: ./vfa_survival {freeze [source]|show|score}"
+    exit 2
+    ;;
+esac

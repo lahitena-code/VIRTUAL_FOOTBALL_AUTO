@@ -1,0 +1,64 @@
+{
+  "policyVersion": "VFA_INTELLIGENCE_V4_DEVELOPMENT_POLICY_1.1",
+  "modelFamily": "FULL_LADDER_HIERARCHICAL_CHAMPION_CHALLENGER",
+  "lifecycle": "DEVELOPMENT_ONLY",
+  "authorization": "SHADOW_ONLY",
+  "decisionAuthorization": "PASS_ONLY",
+  "automaticPromotion": false,
+  "mainDatabaseAccess": "READ_ONLY",
+  "champion": "SPORTYBET_SOURCE_PROBABILITY",
+  "totalsLines": [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5],
+  "developmentRules": {
+    "groupSplitsBy": "SOURCE_BATCH_ID",
+    "futureLabelsForbidden": true,
+    "sameBatchTrainingForbidden": true,
+    "directPricedPairEffects": false,
+    "historicalIdentityEffects": "STRONGLY_SHRUNK",
+    "probabilityMonotonicityRequired": true,
+    "positivePointEstimateAloneCanAuthorizePlay": false,
+    "decimalOddsEqualToOneAreExecutable": false,
+    "nonExecutableExtremeOddsPolicy": "KEEP_SOURCE_PROBABILITY_MARK_ODDS_UNAVAILABLE",
+    "devigRequiresBothDisplayedOddsAboveOne": true,
+    "phase2Evaluation": {
+      "method": "EXPANDING_GROUPED_WALK_FORWARD",
+      "group": "SOURCE_BATCH_ID",
+      "minimumTrainingRows": 500,
+      "requestedFolds": 5,
+      "champion": "SPORTYBET_SOURCE_FULL_LADDER",
+      "challenger": "ANCHORED_MULTINOMIAL_GOAL_DISTRIBUTION",
+      "roiIsObservationOnly": true
+    },
+    "phase2_1O15Tournament": {
+      "penalties": [30.0, 100.0, 300.0, 1000.0],
+      "featureVariants": ["GLOBAL", "LEAGUE", "GEOMETRY", "ROUND", "COMBINED"],
+      "bootstrapUnit": "SOURCE_BATCH_ID",
+      "bootstrapReplicates": 2000,
+      "minimumPositiveFolds": 4,
+      "minimumPositiveLeagues": 3,
+      "confidenceIntervalLowerBoundsMustBePositive": true
+    },
+    "phase3ProspectiveShadow": {
+      "modelVersion": "VFA_V4_O15_COMBINED_PROSPECTIVE_SHADOW_20260918",
+      "featureVariant": "COMBINED",
+      "penaltySelection": "INNER_GROUPED_FROM_30_100_300_1000",
+      "minimumTrainingRows": 500,
+      "targetBatchExcluded": true,
+      "recordedResultAvailabilityRequired": true,
+      "immutablePredictions": true,
+      "minimumFutureBatches": 12,
+      "minimumFutureSettledEvents": 500,
+      "minimumItalySpainEvents": 100,
+      "minimumWinningBatches": 8,
+      "automaticPromotion": false,
+      "authorizedAction": "PASS"
+    }
+  },
+  "selfImprovementContract": {
+    "mayRetrainOnNewVerifiedResults": true,
+    "mayChangeFrozenV3": false,
+    "mayPromoteItself": false,
+    "mayPlaceBets": false,
+    "challengerMustBeatChampionOutOfSample": true,
+    "rollbackRequired": true
+  }
+}

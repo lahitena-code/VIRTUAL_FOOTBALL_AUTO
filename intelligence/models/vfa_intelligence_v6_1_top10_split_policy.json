@@ -1,0 +1,43 @@
+{
+  "experimentId": "V6_1_TOP10_SPLIT_RESEARCH_20260920",
+  "modelVersion": "VFA_V6_1_SELECTIVE_TOPN_RESEARCH_20260920",
+  "lifecycle": "RESEARCH_ONLY",
+  "authorization": "SHADOW_ONLY",
+  "decisionAuthority": "PASS_ONLY",
+  "automaticStaking": false,
+  "mainDatabaseMode": "READ_ONLY_QUERY_ONLY",
+  "selector": {
+    "family": "O15_ONLY",
+    "market": "TOTALS",
+    "line": "1.5",
+    "selection": "OVER",
+    "minimumOdds": 1.35,
+    "maximumOdds": 3.0,
+    "maximumPerLeague": 3,
+    "combinedTopN": 10,
+    "groupSize": 5,
+    "ranking": "SOURCE_PROBABILITY_DESC_ODDS_ASC_EVENT_ID_ASC"
+  },
+  "groups": {
+    "TOP5_A": {
+      "overallRanks": [1, 2, 3, 4, 5],
+      "role": "PRIMARY"
+    },
+    "TOP5_B": {
+      "overallRanks": [6, 7, 8, 9, 10],
+      "role": "SECONDARY"
+    }
+  },
+  "rules": [
+    "League cap applies across the combined Top-10 before group splitting.",
+    "TOP5_A is always overall ranks 1 through 5.",
+    "TOP5_B is always overall ranks 6 through 10.",
+    "If fewer than 10 selections qualify, selections are never padded or fabricated.",
+    "If fewer than 5 selections qualify, TOP5_B is empty.",
+    "Group membership is immutable once prospectively frozen.",
+    "A prospective freeze must be created before the earliest kickoff in its source prematch batch.",
+    "Existing historical V6.1 Top-5 freezes are never rewritten or reinterpreted.",
+    "The main database remains read-only for selection and freezing.",
+    "Automatic staking is disabled."
+  ]
+}

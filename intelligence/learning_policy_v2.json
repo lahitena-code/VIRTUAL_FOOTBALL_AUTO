@@ -1,0 +1,30 @@
+{
+  "policyVersion": "VFA_INTELLIGENCE_LEARNING_POLICY_V2",
+  "project": "VIRTUAL_FOOTBALL_AUTO",
+  "mode": "FULL_SCORE_CHAMPION_CHALLENGER_SHADOW",
+  "mainDatabaseWriteAllowed": false,
+  "historicalOddsReconstructionAllowed": false,
+  "phase2ModificationAllowed": false,
+  "automaticProductionPromotion": false,
+  "automaticStakingAllowed": false,
+  "fullScoreDistribution": true,
+  "regimeDetection": true,
+  "hierarchicalTemporalLearning": true,
+  "uncertaintyPassGate": true,
+  "metaSelector": "ACCURACY_FIRST_CONSENSUS_OR_PASS",
+  "onlineLearning": {
+    "method": "FIXED_ALGORITHM_UPDATES_EVIDENCE_ONLY_FROM_RESULTS_AVAILABLE_BEFORE_PREDICTION_CUTOFF",
+    "hyperparametersFrozen": true,
+    "minimumNewSettlementsBeforeReview": 1000,
+    "overwriteUsedModelVersion": false
+  },
+  "promotion": {
+    "minimumSettledPredictions": 500,
+    "minimumPlays": 150,
+    "minimumLeagues": 4,
+    "requireBrierAndLogLossImprovement": true,
+    "requireProspectiveConfirmation": true,
+    "automaticPromotion": false
+  },
+  "scientificRule": "RETROSPECTIVE_DIAGNOSTICS_MAY_DESIGN_A_CHALLENGER_BUT_ONLY_FRESH_PROSPECTIVE_SHADOW_RESULTS_CAN_PROMOTE_IT"
+}

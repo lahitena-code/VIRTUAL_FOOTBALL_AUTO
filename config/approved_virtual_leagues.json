@@ -1,0 +1,33 @@
+{
+  "project_id": "VIRTUAL_FOOTBALL_AUTO",
+  "policy": "EXPLICIT_CATEGORY_ID_WHITELIST",
+  "approved": [
+    {
+      "league_key": "sv:category:202120001",
+      "league_name": "England"
+    },
+    {
+      "league_key": "sv:category:202120002",
+      "league_name": "Spain"
+    },
+    {
+      "league_key": "sv:category:202120003",
+      "league_name": "Italy"
+    },
+    {
+      "league_key": "sv:category:202120004",
+      "league_name": "Germany"
+    },
+    {
+      "league_key": "sv:category:202120005",
+      "league_name": "France"
+    }
+  ],
+  "excluded": [
+    {
+      "league_key": "sv:category:202120006",
+      "league_name": "World Cup",
+      "reason": "INSUFFICIENT_HISTORY_4_UNIQUE_EVENTS"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+LATEST="$ROOT/reports/consensus_live/latest_consensus.txt"
+HISTORY="$ROOT/reports/consensus_live/history"
+
+cmd="${1:-show}"
+
+show_report() {
+  if [[ -f "$LATEST" ]]; then
+    cat "$LATEST"
+  else
+    echo "No prospective consensus report has been written yet."
+    echo "Waiting for the next successful automatic consensus freeze."
+  fi
+}
+
+case "$cmd" in
+  show)
+    show_report
+    ;;
+  follow)
+    while true; do
+      clear || true
+      echo "VFA CONSENSUS CHALLENGER — auto-refresh every 2 seconds"
+      echo "Press Ctrl+C to leave this view."
+      echo
+      show_report
+      sleep 2
+    done
+    ;;
+  history)
+    mkdir -p "$HISTORY"
+    ls -lt "$HISTORY"
+    ;;
+  *)
+    echo "Usage: ./vfa_consensus [show|follow|history]"
+    exit 2
+    ;;
+esac

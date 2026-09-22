@@ -1,0 +1,24 @@
+{
+  "modelVersion": "VFA_V6_1_SELECTIVE_TOPN_RESEARCH_20260920",
+  "lifecycle": "RESEARCH_ONLY",
+  "authorization": "SHADOW_ONLY",
+  "decisionAuthority": "PASS_ONLY",
+  "automaticStaking": false,
+  "mainDatabaseMode": "READ_ONLY_QUERY_ONLY",
+  "markets": ["1X2", "TOTALS_1.5", "TOTALS_2.5", "TOTALS_3.5"],
+  "topN": [3, 5, 7, 10],
+  "gate": {
+    "minimumSelections": 200,
+    "minimumAccuracy": 0.70,
+    "minimumWilson95Lower": 0.65,
+    "minimumROIExclusive": 0.0,
+    "minimumPositiveOuterFolds": 4,
+    "minimumFoldsAtLeast70Percent": 4
+  },
+  "notes": [
+    "No production or betting authority is granted.",
+    "All configuration selection occurs inside chronological training history.",
+    "The main database is opened read-only with query_only enabled.",
+    "Missing GG/NG and double-chance quotes are never fabricated."
+  ]
+}

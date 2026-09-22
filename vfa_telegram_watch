@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+PY="$ROOT/intelligence/notifications/vfa_telegram_notifier.py"
+PIDFILE="$ROOT/intelligence/notifications/vfa_telegram_notifier.pid"
+LOG="$ROOT/logs/vfa_telegram_watch.log"
+cd "$ROOT"
+mkdir -p "$ROOT/logs" "$ROOT/intelligence/notifications"
+
+PYTHON_BIN="$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')"
+[[ -x "$PYTHON_BIN" ]] || { echo "ERROR: real Python executable not found"; exit 1; }
+
+is_running() {
+  [[ -f "$PIDFILE" ]] || return 1
+  local pid
+  pid="$(cat "$PIDFILE" 2>/dev/null || true)"
+  [[ "$pid" =~ ^[0-9]+$ ]] || return 1
+  kill -0 "$pid" 2>/dev/null
+}
+
+start_watcher() {
+  if is_running; then
+    echo "VFA TELEGRAM WATCHER: ALREADY RUNNING — PID $(cat "$PIDFILE")"
+    echo "LOG: $LOG"
+    return 0
+  fi
+  rm -f "$PIDFILE"
+  nohup "$PYTHON_BIN" -u "$PY" >> "$LOG" 2>&1 < /dev/null &
+  local pid=$!
+  echo "$pid" > "$PIDFILE"
+  sleep 1
+  if kill -0 "$pid" 2>/dev/null; then
+    echo "VFA TELEGRAM WATCHER STARTED — PID $pid"
+    echo "LOG: $LOG"
+  else
+    echo "VFA TELEGRAM WATCHER FAILED TO START"
+    tail -80 "$LOG" || true
+    rm -f "$PIDFILE"
+    exit 1
+  fi
+}
+
+stop_watcher() {
+  if ! is_running; then
+    echo "VFA TELEGRAM WATCHER IS NOT RUNNING"
+    rm -f "$PIDFILE"
+    return 0
+  fi
+  local pid="$(cat "$PIDFILE")"
+  kill "$pid" 2>/dev/null || true
+  for _ in 1 2 3 4 5; do
+    if ! kill -0 "$pid" 2>/dev/null; then
+      rm -f "$PIDFILE"
+      echo "VFA TELEGRAM WATCHER STOPPED"
+      return 0
+    fi
+    sleep 1
+  done
+  kill -9 "$pid" 2>/dev/null || true
+  rm -f "$PIDFILE"
+  echo "VFA TELEGRAM WATCHER STOPPED — forced after timeout"
+}
+
+status_watcher() {
+  if is_running; then
+    echo "VFA TELEGRAM WATCHER: RUNNING — PID $(cat "$PIDFILE")"
+    echo "LOG: $LOG"
+    return 0
+  fi
+  echo "VFA TELEGRAM WATCHER: STOPPED"
+  return 1
+}
+
+case "${1:-status}" in
+  start) start_watcher ;;
+  stop) stop_watcher ;;
+  restart) stop_watcher; start_watcher ;;
+  status) status_watcher ;;
+  log) tail -120 "$LOG" ;;
+  follow) touch "$LOG"; tail -f "$LOG" ;;
+  foreground) exec "$PYTHON_BIN" -u "$PY" ;;
+  test) exec "$PYTHON_BIN" "$PY" --test ;;
+  preview-latest) exec "$PYTHON_BIN" "$PY" --send-latest-preview ;;
+  *) echo "Usage: ./vfa_telegram_watch {start|stop|restart|status|log|follow|foreground|test|preview-latest}"; exit 2 ;;
+esac

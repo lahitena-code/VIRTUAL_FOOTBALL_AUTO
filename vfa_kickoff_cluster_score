@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+cd "$ROOT"
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+exec "$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')" -u evaluation/vfa_kickoff_cluster_score_v1.py

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+cd "$ROOT"
+
+case "${1:-show}" in
+  show)
+    exec python -m intelligence.vfa_consensus_score
+    ;;
+  follow)
+    while true; do
+      clear || true
+      python -m intelligence.vfa_consensus_score --no-write || true
+      echo
+      echo "Auto-refresh every 5 seconds. Press Ctrl+C to leave."
+      sleep 5
+    done
+    ;;
+  *)
+    echo "Usage: ./vfa_consensus_score [show|follow]"
+    exit 2
+    ;;
+esac

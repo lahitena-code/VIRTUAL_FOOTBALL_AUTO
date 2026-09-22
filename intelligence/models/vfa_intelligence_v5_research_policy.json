@@ -1,0 +1,48 @@
+{
+  "policyVersion": "VFA_INTELLIGENCE_V5_RESEARCH_POLICY_1.0",
+  "modelFamily": "CHAMPION_ANCHORED_SELECTIVE_RECALIBRATION",
+  "lifecycle": "RESEARCH_ONLY",
+  "authorization": "SHADOW_ONLY",
+  "decisionAuthorization": "PASS_ONLY",
+  "automaticPromotion": false,
+  "mainDatabaseAccess": "READ_ONLY",
+  "champion": "SPORTYBET_SOURCE_PROBABILITY",
+  "target": "OVER_1_5",
+  "rules": {
+    "sourceIsSelectableInEveryInnerFold": true,
+    "correctionRequiresPositiveInnerLogLossAndBrier": true,
+    "maximumAbsoluteProbabilityCorrection": 0.01,
+    "groupSplitsBy": "SOURCE_BATCH_ID",
+    "recordedResultAvailabilityRequired": true,
+    "sameBatchTrainingForbidden": true,
+    "futureLabelsForbidden": true,
+    "minimumTrainingRows": 500,
+    "requestedFolds": 5,
+    "minimumPositiveFolds": 4,
+    "minimumPositiveLeagues": 3,
+    "bootstrapUnit": "SOURCE_BATCH_ID",
+    "confidenceIntervalLowerBoundsMustBePositive": true,
+    "roiMaySelectModel": false,
+    "positivePointEstimateMayAuthorizePlay": false
+  },
+  "selfImprovementContract": {
+    "mayEvaluateNewVerifiedResults": true,
+    "mayChangeFrozenV3OrV4": false,
+    "mayPromoteItself": false,
+    "mayPlaceBets": false,
+    "challengerMustBeatChampionOutOfSample": true
+  },
+  "phase2ProspectiveShadow": {
+    "modelVersion": "VFA_V5_1_GLOBAL_STABILITY_GATE_SHADOW_20260918",
+    "authorizedAction": "PASS",
+    "automaticPromotion": false,
+    "maximumAbsoluteProbabilityCorrection": 0.005,
+    "minimumCombinedInnerLogLossGain": 0.00015,
+    "minimumCombinedInnerBrierGain": 0.00005,
+    "twoRecentValidationBlocksMustBeNonNegative": true,
+    "minimumFutureBatches": 12,
+    "minimumFutureSettledEvents": 500,
+    "minimumActivatedPredictions": 100,
+    "minimumNonLosingBatches": 10
+  }
+}

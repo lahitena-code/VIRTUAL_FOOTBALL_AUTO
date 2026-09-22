@@ -1,0 +1,119 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+*.tmp
+*.bak
+logs/*.log
+
+# Databases are intentionally excluded from source control
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# ============================================================
+# VIRTUAL_FOOTBALL_AUTO — runtime/data protection
+# ============================================================
+
+# Secrets / local credentials
+.vfa_bridge_token
+.vfa_telegram_token
+.vfa_telegram_chat_id
+.env
+.env.*
+!.env.example
+
+# SQLite / runtime databases anywhere in project
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Raw captured SportyBet data / HARs
+raw_data/
+*.har
+
+# Runtime logs / process files
+logs/
+*.log
+*.pid
+
+# Database backups
+database/backups/
+
+# Generated research/runtime outputs
+reports/
+
+# Generated prospective freezes / state
+intelligence/v6_1_shadow/freezes/
+intelligence/survival_shadow/freezes/
+intelligence/**/state.json
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+
+# ============================================================
+# Bulk captured/history data and generated packages
+# ============================================================
+
+# Historical raw archives
+collection/historical/raw_archive/
+
+# Duplicate/raw cohort evidence
+audit/duplicate_cohorts/
+
+# Captured prematch/result exports at project root
+VFA_prematch_api_*.json
+VFA_results_*.json
+VFA_date_results_*.json
+
+# Generated release/install archives
+*.zip
+*.zip.*
+
+# Old generated/invalid backup artifacts
+*.invalid_backup_*
+
+# ============================================================
+# Generated research outputs and source backups
+# ============================================================
+
+# Historical/source backup copies
+intelligence/backups/
+*.pre_*
+*.before_*
+
+# Generated model/report directories
+intelligence/v2_reports/
+intelligence/v3_reports/
+intelligence/v4_reports/
+intelligence/v5_reports/
+intelligence/v5_1_reports/
+intelligence/v6_reports/
+intelligence/v6_1_reports/
+
+# Generated feature datasets
+features/*.csv
+
+# Runtime notifier state
+intelligence/notifications/vfa_telegram_state.json
+
+# ============================================================
+# Remaining runtime state / generated scorecards
+# ============================================================
+
+# V6.1 runtime outputs
+intelligence/v6_1_shadow/scorecards/
+intelligence/v6_1_shadow/watch_state.json
+
+# Value watcher runtime state
+intelligence/value_shadow/vfa_value_watch_state.json
+
+# Restart-safe settlement runtime state
+settlement/safe_state/
+
+# Timestamped/manual backup copies
+*.bak.*

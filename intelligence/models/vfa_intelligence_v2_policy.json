@@ -1,0 +1,110 @@
+{
+  "modelVersion": "VFA_INTELLIGENCE_V2_SCORE_META_20260916",
+  "project": "VIRTUAL_FOOTBALL_AUTO",
+  "authorization": "SHADOW_ONLY",
+  "status": "SEALED_SHADOW_CHALLENGER_NOT_PRODUCTION",
+  "phase2Changed": false,
+  "historicalOddsReconstructed": false,
+  "design": {
+    "scoreDistribution": "HIERARCHICAL_TEMPORAL_JOINT_SCORE_GRID",
+    "calibration": "MAXIMUM_ENTROPY_TO_BOOKMAKER_HISTORY_BLEND",
+    "regimeDetection": "RECENT_VS_REFERENCE_DISTRIBUTION_DRIFT",
+    "uncertainty": "SUPPORT_DRIFT_DISAGREEMENT_INDEX",
+    "decision": "SINGLE_MARKET_META_SELECTOR_OR_PASS",
+    "metaRouting": "CHAMPION_ROUTING_PLUS_BOOKMAKER_IDENTITY_CONSENSUS"
+  },
+  "hierarchy": {
+    "scoreCapPerTeam": 10,
+    "historicalSettlementLagMinutes": 10,
+    "halfLifeDays": 21.0,
+    "cellFloor": 0.05,
+    "alphaLeague": 400.0,
+    "alphaTeam": 180.0,
+    "alphaPair": 70.0,
+    "alphaRecent": 120.0,
+    "baseRecentMix": 0.1,
+    "driftRecentMixSlope": 0.2,
+    "maxRecentMix": 0.28
+  },
+  "regime": {
+    "recentWindow": 2000,
+    "referenceWindow": 10000,
+    "watchThreshold": 0.2,
+    "highThreshold": 0.35
+  },
+  "scoreCalibration": {
+    "bookWeightDefault": 0.96,
+    "bookWeightLearnableTotals": 0.82,
+    "bookWeightO35": 0.96,
+    "stackWeight": 0.1,
+    "l2Regularization": 0.02,
+    "maxIterations": 60,
+    "tolerance": 1e-07
+  },
+  "decision": {
+    "candidateMarkets": [
+      "HOME",
+      "DRAW",
+      "AWAY",
+      "O1.5",
+      "U1.5",
+      "O2.5",
+      "U2.5",
+      "O3.5",
+      "U3.5",
+      "O4.5",
+      "U4.5"
+    ],
+    "minOdds": 1.25,
+    "maxOdds": 4.0,
+    "minProbability": 0.7,
+    "minLowerProbability": 0.6,
+    "maxUncertainty": 0.58,
+    "minExpectedValue": -0.08,
+    "pairSupportScale": 120.0,
+    "disagreementScale": 0.16,
+    "supportPenaltyWeight": 0.3,
+    "driftPenaltyWeight": 0.4,
+    "disagreementPenaltyWeight": 0.3,
+    "baseMargin": 0.03,
+    "marginSlope": 0.08,
+    "valueUtilityWeight": 0.15,
+    "automaticStaking": false,
+    "otherwise": "PASS",
+    "consensusPairSupportMinimum": 100,
+    "consensusMinimumConfidence": 0.7,
+    "consensusUtilityBonus": 0.03,
+    "probabilityRouting": {
+      "HOME": "BOOKMAKER",
+      "DRAW": "BOOKMAKER",
+      "AWAY": "BOOKMAKER",
+      "O1.5": "BOOKMAKER",
+      "U1.5": "BOOKMAKER",
+      "O2.5": "SCORE_MODEL",
+      "U2.5": "SCORE_MODEL",
+      "O3.5": "BOOKMAKER",
+      "U3.5": "BOOKMAKER",
+      "O4.5": "BOOKMAKER",
+      "U4.5": "BOOKMAKER"
+    },
+    "consensusMinOdds": 1.1,
+    "consensusMaxUncertainty": 0.65,
+    "allowFallbackGeneric": false,
+    "metaSelectorMode": "ACCURACY_FIRST_CONSENSUS_OR_PASS"
+  },
+  "promotion": {
+    "minimumSettledPredictions": 500,
+    "minimumPlays": 150,
+    "minimumLeagues": 4,
+    "requireBrierAndLogLossImprovement": true,
+    "requireProspectiveConfirmation": true,
+    "automaticPromotion": false
+  },
+  "learning": {
+    "onlineEvidenceUpdate": "FIXED_METHOD_USES_ONLY_RESULTS_AVAILABLE_BEFORE_CAPTURE",
+    "modelHyperparametersFrozen": true,
+    "minimumNewSettlementsBeforeHyperparameterReview": 1000,
+    "overwriteExistingModelVersion": false
+  },
+  "modelSha256": "491ed6b0a426838f6ed816517587a109739664f090cc2926534d6fa67abdc263"
+}

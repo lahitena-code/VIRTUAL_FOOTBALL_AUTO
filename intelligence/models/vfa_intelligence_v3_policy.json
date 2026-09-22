@@ -1,0 +1,112 @@
+{
+  "policyVersion": "VFA_INTELLIGENCE_V3_POLICY_1.0",
+  "modelVersion": "VFA_V3_O15_ANCHORED_L1_SHADOW_20260917",
+  "authorization": "SHADOW_ONLY",
+  "decisionAuthorization": "PASS_ONLY",
+  "policyFrozenAtUtc": "2026-09-17T16:55:14.627123Z",
+  "developmentEvidence": {
+    "events": 1579,
+    "pairedTotalsMarkets": 4737,
+    "sourceBatches": 30,
+    "developmentLastCanonicalCaptureUtc": "2026-09-17T06:21:37.937000Z",
+    "developmentLastKickoffUtc": "2026-09-17T08:06:00Z",
+    "prospectiveRowsAlreadyInspected": 810,
+    "finalLockedTestStatus": "REQUIRES_FUTURE_UNSEEN_BATCHES"
+  },
+  "temporalFirewall": {
+    "atomicPredictionBlock": "SOURCE_BATCH_ID",
+    "roundFeatureGroup": "LEAGUE_KEY_PLUS_KICKOFF_UTC",
+    "labelAvailableAt": "MAX_OBSERVED_AT_UTC_VERIFIED_AT_UTC",
+    "minimumTrainingRows": 250,
+    "sameBatchTrainingAllowed": false,
+    "postKickoffPredictionAllowed": false,
+    "knownResultPredictionAllowed": false
+  },
+  "probabilityPolicy": {
+    "O1.5": {
+      "method": "ANCHORED_LOGISTIC_RESIDUAL",
+      "offset": "LOGIT_SPORTYBET_SOURCE_PROBABILITY",
+      "penalty": 1.0,
+      "featureCount": 25,
+      "pairEffects": false,
+      "status": "FROZEN_SHADOW_CANDIDATE"
+    },
+    "O2.5": {
+      "method": "SPORTYBET_SOURCE_PROBABILITY",
+      "status": "BOOKMAKER_CHAMPION"
+    },
+    "O3.5": {
+      "method": "SPORTYBET_SOURCE_PROBABILITY",
+      "status": "BOOKMAKER_CHAMPION"
+    }
+  },
+  "featureContract": {
+    "leagueOrder": [
+      "England",
+      "France",
+      "Germany",
+      "Italy",
+      "Spain"
+    ],
+    "referenceLeague": "England",
+    "continuousFeatures": [
+      "source_bucket_0_1",
+      "source_bucket_2",
+      "source_bucket_3",
+      "source_bucket_4_plus",
+      "source_minus_devig_bucket_0_1",
+      "source_minus_devig_bucket_2",
+      "source_minus_devig_bucket_3",
+      "source_minus_devig_bucket_4_plus",
+      "overround_1_5",
+      "overround_2_5",
+      "overround_3_5",
+      "round_mean_o1_5",
+      "round_mean_o2_5",
+      "round_mean_o3_5",
+      "round_delta_o1_5",
+      "round_delta_o2_5",
+      "round_delta_o3_5",
+      "round_percentile_o1_5",
+      "round_percentile_o2_5",
+      "round_percentile_o3_5"
+    ],
+    "standardization": "TRAINING_ROWS_ONLY"
+  },
+  "selectionPolicy": {
+    "authorizedAction": "PASS",
+    "playThreshold": null,
+    "maximumBetsPerBatch": null,
+    "reason": "DEVELOPMENT_EV_RANKING_NON_MONOTONIC",
+    "recordCandidateSide": true,
+    "recordCandidateEV": true,
+    "recordCandidateRank": true,
+    "evBins": [
+      "NEGATIVE",
+      "ZERO_TO_ONE",
+      "ONE_TO_TWO",
+      "TWO_TO_THREE",
+      "THREE_TO_FIVE",
+      "FIVE_PLUS"
+    ]
+  },
+  "futurePromotionGate": {
+    "automaticPromotion": false,
+    "minimumFutureSourceBatches": 12,
+    "minimumFutureSettledEvents": 500,
+    "minimumPositiveEVCandidates": 75,
+    "requiredProbabilityTests": [
+      "O15_LOGLOSS_BEATS_SOURCE",
+      "O15_BRIER_BEATS_SOURCE",
+      "O15_BATCH_WINS_AT_LEAST_8_OF_12"
+    ],
+    "requiredValueTests": [
+      "POSITIVE_REALIZED_ROI",
+      "EV_BIN_MONOTONICITY",
+      "NO_SINGLE_LEAGUE_DEPENDENCE",
+      "NO_SINGLE_BATCH_DEPENDENCE"
+    ],
+    "manualReviewRequired": true
+  },
+  "modelSha256": "377f4bab7d85a4467a903b774b69e9a40567ff51618adceca35d921910ad3eee"
+}

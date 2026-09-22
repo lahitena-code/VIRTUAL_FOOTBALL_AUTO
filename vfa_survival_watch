@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+PIDFILE="$ROOT/.vfa_survival_watch.pid"
+LOG="$ROOT/logs/vfa_survival_watch.log"
+PYTHON_BIN="$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')"
+CMD=("$PYTHON_BIN" "-u" "$ROOT/intelligence/survival_shadow/vfa_tier_a_survival_v1.py" "watch")
+
+alive() {
+  [[ -f "$PIDFILE" ]] || return 1
+  local p
+  p="$(cat "$PIDFILE" 2>/dev/null || true)"
+  [[ -n "$p" ]] && kill -0 "$p" 2>/dev/null
+}
+
+case "${1:-status}" in
+  start)
+    if alive; then
+      echo "VFA SURVIVAL WATCHER: RUNNING — PID $(cat "$PIDFILE")"
+      exit 0
+    fi
+    rm -f "$PIDFILE"
+    nohup "${CMD[@]}" >>"$LOG" 2>&1 &
+    echo $! > "$PIDFILE"
+    sleep 0.5
+    if alive; then
+      echo "VFA SURVIVAL WATCHER: RUNNING — PID $(cat "$PIDFILE")"
+      echo "LOG: $LOG"
+    else
+      echo "ERROR: survival watcher failed to start"
+      tail -50 "$LOG" || true
+      exit 1
+    fi
+    ;;
+  stop)
+    if alive; then
+      p="$(cat "$PIDFILE")"
+      kill "$p" 2>/dev/null || true
+      for _ in 1 2 3 4 5; do
+        kill -0 "$p" 2>/dev/null || break
+        sleep 0.2
+      done
+    fi
+    rm -f "$PIDFILE"
+    echo "VFA SURVIVAL WATCHER: STOPPED"
+    ;;
+  restart)
+    "$0" stop
+    "$0" start
+    ;;
+  status)
+    if alive; then
+      echo "VFA SURVIVAL WATCHER: RUNNING — PID $(cat "$PIDFILE")"
+      echo "LOG: $LOG"
+    else
+      echo "VFA SURVIVAL WATCHER: STOPPED"
+      exit 1
+    fi
+    ;;
+  log)
+    tail -100 "$LOG"
+    ;;
+  follow)
+    tail -f "$LOG"
+    ;;
+  foreground)
+    exec "${CMD[@]}"
+    ;;
+  *)
+    echo "Usage: ./vfa_survival_watch {start|stop|restart|status|log|follow|foreground}"
+    exit 2
+    ;;
+esac

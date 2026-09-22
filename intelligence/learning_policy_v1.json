@@ -1,0 +1,29 @@
+{
+  "policyVersion": "VFA_INTELLIGENCE_LEARNING_POLICY_V1",
+  "project": "VIRTUAL_FOOTBALL_AUTO",
+  "mode": "CHAMPION_CHALLENGER_SHADOW",
+  "mainDatabaseWriteAllowed": false,
+  "historicalOddsReconstructionAllowed": false,
+  "phase2ModificationAllowed": false,
+  "automaticProductionPromotion": false,
+  "champion": {
+    "1X2": "SPORTYBET_SOURCE_PROBABILITY",
+    "O1.5": "SPORTYBET_SOURCE_PROBABILITY",
+    "O2.5": "SPORTYBET_SOURCE_PROBABILITY",
+    "O3.5": "SPORTYBET_SOURCE_PROBABILITY"
+  },
+  "challengers": [
+    "ODDS_HISTORY_STACK_V1_O1.5",
+    "ODDS_HISTORY_STACK_V1_O2.5",
+    "HISTORICAL_IDENTITY_GG_V1",
+    "BOOKMAKER_IDENTITY_CONSENSUS_V1"
+  ],
+  "retrainPolicy": {
+    "overwriteExistingModelVersion": false,
+    "minimumNewCanonicalSettlementsSuggested": 500,
+    "selectionMetricPrimary": "LOG_LOSS",
+    "selectionMetricSecondary": "BRIER",
+    "chronologicalEvaluationRequired": true,
+    "prospectiveConfirmationRequired": true
+  }
+}

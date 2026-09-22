@@ -1,0 +1,19 @@
+{
+  "modelFamily": "VFA_V6_MULTIMARKET_RESEARCH",
+  "lifecycle": "RESEARCH_ONLY",
+  "authorization": "SHADOW_ONLY",
+  "decisionAuthorization": "PASS_ONLY",
+  "mainDatabaseAccess": "READ_ONLY",
+  "automaticPromotion": false,
+  "automaticStaking": false,
+  "markets": ["O1.5", "1X2"],
+  "evaluation": {
+    "outerSplit": "GROUPED_CHRONOLOGICAL_SOURCE_BATCH",
+    "innerSelection": "GROUPED_CHRONOLOGICAL_SOURCE_SELECTABLE",
+    "resultAvailabilityRequiredBeforeTestCapture": true,
+    "bootstrapUnit": "SOURCE_BATCH",
+    "requiredPositiveFolds": 4,
+    "requiredPositiveLeagues": 3,
+    "confidenceLevel": 0.95
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "modelVersion": "VFA_ODDS_HISTORY_STACK_V1",
+  "createdAtUtc": "2026-09-16T10:06:42.223934Z",
+  "project": "VIRTUAL_FOOTBALL_AUTO",
+  "status": "SEALED_SHADOW_CHALLENGER_NOT_PRODUCTION",
+  "authorization": "SHADOW_ONLY",
+  "phase2Changed": false,
+  "historicalOddsReconstructed": false,
+  "trainingRows": 1480,
+  "sourceHashes": {
+    "liveDb": "database/virtual_football_auto.db",
+    "liveDbSha256": "bfdadc7b8e043c6132b8aa447de59165b1e15b21b37f84edfff5e5e5b95b7685",
+    "historicalScoreWarehouse": "collection/historical/validated/vfa_historical_score_settlements_2026_v1.sqlite",
+    "historicalScoreWarehouseSha256": "4c007f62a2c10781e34f6b801c2c4cdc1e1c5a51d544956ccbaf59c046daa830"
+  },
+  "marketAlphas": {
+    "O1.5": {
+      "alpha_team": 100.0,
+      "alpha_pair": 200.0
+    },
+    "O2.5": {
+      "alpha_team": 1.0,
+      "alpha_pair": 200.0
+    },
+    "O3.5": {
+      "alpha_team": 1.0,
+      "alpha_pair": 50.0
+    },
+    "GG": {
+      "alpha_team": 1.0,
+      "alpha_pair": 200.0
+    }
+  },
+  "stackModels": {
+    "O1.5": {
+      "role": "SHADOW_CHALLENGER",
+      "alphaTeam": 100.0,
+      "alphaPair": 200.0,
+      "logisticC": 0.03,
+      "numericFeatures": [
+        "p_o15",
+        "p_hist_o15",
+        "p_1x2_home",
+        "p_1x2_draw",
+        "p_1x2_away",
+        "p_o05",
+        "p_o25",
+        "p_o35",
+        "p_o45",
+        "o25_rank_pct",
+        "hist_pair_n"
+      ],
+      "scalerMean": [
+        0.7271877959655405,
+        0.7278185407521675,
+        0.40140853613445954,
+        0.26095399026891897,
+        0.3376374624608108,
+        0.9231406854425676,
+        0.47621843912297296,
+        0.26082089783986484,
+        0.12139479056013514,
+        0.5,
+        180.20202702702701
+      ],
+      "scalerScale": [
+        0.06454145977319713,
+        0.05240198785578657,
+        0.07901519383346696,
+        0.022400935270397167,
+        0.07438071098415197,
+        0.024978395187364777,
+        0.08427032373599752,
+        0.07411205031701988,
+        0.04933929500669611,
+        0.3214472403495297,
+        104.95989772778124
+      ],
+      "leagueCategories": [
+        "England",
+        "France",
+        "Germany",
+        "Italy",
+        "Spain"
+      ],
+      "coefNumeric": [
+        0.09314782001549402,
+        0.01823403188974819,
+        0.024508499474782727,
+        4.4745157076206215e-05,
+        -0.026049081623072744,
+        0.13222986150458035,
+        0.05800548923005629,
+        0.028073481795901307,
+        0.004485647126067429,
+        -0.12435689716122757,
+        -0.07914503334293135
+      ],
+      "coefLeague": [
+        -0.05253755758043372,
+        0.007606573259419658,
+        -0.04078547026378732,
+        0.052327315019867315,
+        0.03353786094851782
+      ],
+      "intercept": 1.0901913023456966,
+      "classes": [
+        0,
+        1
+      ]
+    },
+    "O2.5": {
+      "role": "SHADOW_CHALLENGER",
+      "alphaTeam": 1.0,
+      "alphaPair": 200.0,
+      "logisticC": 0.03,
+      "numericFeatures": [
+        "p_o25",
+        "p_hist_o25",
+        "p_1x2_home",
+        "p_1x2_draw",
+        "p_1x2_away",
+        "p_o05",
+        "p_o15",
+        "p_o35",
+        "p_o45",
+        "o25_rank_pct",
+        "hist_pair_n"
+      ],
+      "scalerMean": [
+        0.47621843912297296,
+        0.4779134387480661,
+        0.40140853613445954,
+        0.26095399026891897,
+        0.3376374624608108,
+        0.9231406854425676,
+        0.7271877959655405,
+        0.26082089783986484,
+        0.12139479056013514,
+        0.5,
+        180.20202702702701
+      ],
+      "scalerScale": [
+        0.08427032373599752,
+        0.06798402109653429,
+        0.07901519383346696,
+        0.022400935270397167,
+        0.07438071098415197,
+        0.024978395187364777,
+        0.06454145977319713,
+        0.07411205031701988,
+        0.04933929500669611,
+        0.3214472403495297,
+        104.95989772778124
+      ],
+      "leagueCategories": [
+        "England",
+        "France",
+        "Germany",
+        "Italy",
+        "Spain"
+      ],
+      "coefNumeric": [
+        0.07339082260303159,
+        0.12650005465277206,
+        0.04502713124753945,
+        0.15025049925730685,
+        -0.09308308703233723,
+        0.16939132695051798,
+        0.11964230106842864,
+        0.032802492523718085,
+        -0.00012898374744488669,
+        -0.010202917561165445,
+        -0.023950000981787886
+      ],
+      "coefLeague": [
+        0.018628677856744484,
+        -0.09947126734470119,
+        0.015591523594666423,
+        -0.04772988307790088,
+        0.10421189580568507
+      ],
+      "intercept": -0.0793742426442152,
+      "classes": [
+        0,
+        1
+      ]
+    }
+  },
+  "championRouting": {
+    "1X2": "SPORTYBET_SOURCE_PROBABILITY",
+    "O1.5": "SPORTYBET_SOURCE_PROBABILITY",
+    "O2.5": "SPORTYBET_SOURCE_PROBABILITY",
+    "O3.5": "SPORTYBET_SOURCE_PROBABILITY",
+    "GG": "NO_BOOKMAKER_CORE_ODDS"
+  },
+  "consensusPolicy": {
+    "version": "BOOKMAKER_IDENTITY_CONSENSUS_V1",
+    "directions": [
+      "OVER_1.5",
+      "UNDER_3.5"
+    ],
+    "pairSupportMinimum": 100,
+    "confidence": "MIN(BOOKMAKER_DIRECTION_PROBABILITY,HISTORICAL_DIRECTION_PROBABILITY)",
+    "tierA": 0.8,
+    "tierB": 0.75,
+    "tierC": 0.7,
+    "otherwise": "PASS",
+    "status": "NEW_SHADOW_CHALLENGER_REQUIRES_PROSPECTIVE_CONFIRMATION"
+  },
+  "validationReportSha256": "2ca12b1fbed622ae788b4349ca46bce25a4106cfe26124270bd5ed18dd4ae12b",
+  "modelSha256": "cac5d3759b1b0e8e5184e863bb9cefb37ac5278598b76bfb3e4cfbee9804d36c"
+}

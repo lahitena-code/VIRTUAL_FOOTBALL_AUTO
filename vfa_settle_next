@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+cd "$ROOT"
+
+case "${1:-status}" in
+  status)
+    exec python -m settlement.vfa_safe_settle_next status
+    ;;
+  run)
+    exec python -m settlement.vfa_safe_settle_next run
+    ;;
+  adopt)
+    exec python -m settlement.vfa_safe_settle_next adopt
+    ;;
+  *)
+    echo "Usage: ./vfa_settle_next [status|run|adopt]"
+    exit 2
+    ;;
+esac

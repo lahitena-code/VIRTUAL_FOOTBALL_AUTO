@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="/teamspace/studios/this_studio/VIRTUAL_FOOTBALL_AUTO"
+PY="$ROOT/intelligence/vfa_top10_watcher.py"
+PIDFILE="$ROOT/.vfa_top10_watch.pid"
+LOG="$ROOT/logs/vfa_top10_watch.log"
+
+mkdir -p "$ROOT/logs"
+
+alive() {
+  [ -f "$PIDFILE" ] || return 1
+  pid="$(cat "$PIDFILE" 2>/dev/null || true)"
+  [ -n "$pid" ] || return 1
+  kill -0 "$pid" 2>/dev/null
+}
+
+case "${1:-status}" in
+  start)
+    if alive; then
+      echo "VFA WATCHER ALREADY RUNNING — PID $(cat "$PIDFILE")"
+      exit 0
+    fi
+
+    rm -f "$PIDFILE"
+    nohup python -u "$PY" >> "$LOG" 2>&1 < /dev/null &
+    pid=$!
+    echo "$pid" > "$PIDFILE"
+    sleep 0.4
+
+    if kill -0 "$pid" 2>/dev/null; then
+      echo "VFA WATCHER STARTED — PID $pid"
+      echo "LOG: $LOG"
+      exit 0
+    fi
+
+    echo "ERROR: watcher failed to start."
+    tail -40 "$LOG" 2>/dev/null || true
+    exit 1
+    ;;
+
+  stop)
+    if ! alive; then
+      echo "VFA WATCHER IS NOT RUNNING"
+      rm -f "$PIDFILE"
+      exit 0
+    fi
+
+    pid="$(cat "$PIDFILE")"
+    kill "$pid"
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      if ! kill -0 "$pid" 2>/dev/null; then
+        rm -f "$PIDFILE"
+        echo "VFA WATCHER STOPPED"
+        exit 0
+      fi
+      sleep 0.2
+    done
+
+    kill -9 "$pid" 2>/dev/null || true
+    rm -f "$PIDFILE"
+    echo "VFA WATCHER STOPPED"
+    ;;
+
+  restart)
+    "$0" stop
+    "$0" start
+    ;;
+
+  status)
+    if alive; then
+      echo "VFA WATCHER: RUNNING — PID $(cat "$PIDFILE")"
+      echo "LOG: $LOG"
+    else
+      echo "VFA WATCHER: STOPPED"
+      rm -f "$PIDFILE"
+    fi
+    ;;
+
+  log)
+    tail -80 "$LOG" 2>/dev/null || echo "No watcher log yet."
+    ;;
+
+  follow)
+    touch "$LOG"
+    tail -f "$LOG"
+    ;;
+
+  foreground)
+    exec python -u "$PY"
+    ;;
+
+  *)
+    echo "Usage: ./vfa_watch {start|stop|restart|status|log|follow|foreground}"
+    exit 2
+    ;;
+esac

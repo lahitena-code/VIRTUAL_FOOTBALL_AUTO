@@ -1,0 +1,39 @@
+{
+  "project_id": "VIRTUAL_FOOTBALL_AUTO",
+  "project_type": "VIRTUAL_FOOTBALL",
+  "standalone": true,
+  "isolation_policy": {
+    "forbidden_project": "MATRIX_QUANT_AUTO",
+    "mix_code": false,
+    "mix_databases": false,
+    "mix_files": false,
+    "mix_results": false,
+    "mix_assumptions": false,
+    "mix_models": false
+  },
+  "historical_policy": {
+    "historical_results_allowed": true,
+    "historical_odds_available": "AUDITED_PARTIAL_GENUINE_ONLY",
+    "reconstruct_missing_odds": false,
+    "invent_missing_odds": false,
+    "genuine_legacy_prematch_events": 769,
+    "genuine_legacy_prematch_captures": 789,
+    "historical_btts_odds_available": false
+  },
+  "prematch_policy": {
+    "capture_before_kickoff": true,
+    "immutable_freeze": true,
+    "future_result_access": false
+  },
+  "similarity_policy": {
+    "use_real_frozen_odds_only": true,
+    "historical_result_only_matches_are_odds_ineligible": true
+  },
+  "model_policy": {
+    "current_status": "RESEARCH_ONLY",
+    "validated_baseline": "SPORTYBET_SOURCE_PROBABILITY",
+    "similarity_v1_promoted": false,
+    "market_behavior_fusion_v1_promoted": false,
+    "default_decision": "PASS_UNTIL_PROSPECTIVE_VALIDATION"
+  }
+}
